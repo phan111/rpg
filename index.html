@@ -1,44 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cross-Platform 2D RPG</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto RPG v2: Chaos Arena</title>
+  <link rel="stylesheet" href="style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+    rel="stylesheet">
 </head>
+
 <body>
-    <div id="game-container">
-        <canvas id="game-canvas"></canvas>
-        
-        <!-- UI Overlay -->
-        <div id="ui-layer">
-            <div id="top-left-ui">
-                <div class="status-bar health">
-                    <div class="fill" id="hp-fill"></div>
-                    <span class="text">HP: 100/100</span>
-                </div>
-            </div>
-            
-            <!-- Touch Controls (Visible on mobile) -->
-            <div id="touch-controls">
-                <div id="joystick-zone">
-                    <div id="joystick-base">
-                        <div id="joystick-stick"></div>
-                    </div>
-                </div>
-                <div id="action-buttons">
-                    <button class="action-btn" id="btn-action">A</button>
-                    <button class="action-btn" id="btn-cancel">B</button>
-                </div>
-            </div>
+  <div id="app">
+
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="screen full-center">
+      <div class="glass-panel setup-panel text-center">
+        <div class="logo-container">
+          <h1 class="title">AUTO RPG</h1>
+          <p class="version-badge">V2 · CHAOS ARENA</p>
         </div>
+        <p class="subtitle">เอาไว้แทงเบอร์เบอร์ใครตาย ดื่ม!!!</p>
+        <div class="input-group">
+          <label>GAME MODE</label>
+          <div class="mode-toggle-group">
+            <button id="mode-ffa" class="mode-btn active">FFA</button>
+            <button id="mode-team" class="mode-btn">TEAM</button>
+          </div>
+        </div>
+
+        <div id="ffa-settings">
+          <div class="input-group">
+            <label for="player-count">CONTESTANTS</label>
+            <div class="number-input-wrapper">
+              <button class="num-btn dec-btn">−</button>
+              <input type="number" id="player-count" min="2" max="50" value="10">
+              <button class="num-btn inc-btn">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="team-settings" class="hidden">
+          <div class="settings-row">
+            <div class="input-group">
+              <label for="team-count">TEAMS</label>
+              <div class="number-input-wrapper">
+                <button class="num-btn dec-btn">−</button>
+                <input type="number" id="team-count" min="2" max="6" value="2">
+                <button class="num-btn inc-btn">+</button>
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="players-per-team">PLAYERS / TEAM</label>
+              <div class="number-input-wrapper">
+                <button class="num-btn dec-btn">−</button>
+                <input type="number" id="players-per-team" min="1" max="10" value="5">
+                <button class="num-btn inc-btn">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button id="start-btn" class="primary-btn">
+          <span class="btn-icon">⚔️</span>
+          START BATTLE
+        </button>
+        <div class="feature-tags">
+          <span class="tag">🎯 Auto-Combat</span>
+          <span class="tag">🧿 Airdrop Events</span>
+          <span class="tag">👹 Boss Raids</span>
+          <span class="tag">🌟 Leveling</span>
+        </div>
+      </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="src/engine/Input.js"></script>
-    <script src="src/maps/ZoneData.js"></script>
-    <script src="src/engine/Map.js"></script>
-    <script src="src/entities/Player.js"></script>
-    <script src="src/main.js"></script>
+    <!-- Main Game Screen -->
+    <div id="game-screen" class="screen hidden">
+      <header class="hud-header">
+        <div class="hud-left">
+          <div class="phase-badge" id="phase-badge">FARMING</div>
+          <div class="timer-block">
+            <span class="timer-label">PHASE</span>
+            <span id="timer" class="timer-value">60s</span>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="event-strip">
+            <span id="airdrop-timer" class="event-item airdrop-event">🛬 Airdrop: 15s</span>
+            <span id="boss-timer" class="event-item boss-event">👹 Boss: 30s</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="alive-counter">
+            <span class="alive-label">ALIVE</span>
+            <span id="alive-count" class="alive-value">0</span>
+            <span class="alive-sep">/</span>
+            <span id="total-count" class="alive-value">0</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="main-content">
+        <!-- Visual Arena -->
+        <div class="arena-wrapper">
+          <canvas id="game-canvas"></canvas>
+          <div class="arena-overlay" id="arena-overlay"></div>
+          <div id="announcement-layer" class="announcement-layer"></div>
+          <!-- Boss HP Bar -->
+          <div class="boss-hpbar-wrap hidden" id="boss-hpbar-wrap">
+            <div class="boss-hpbar-header">
+              <span id="boss-hpbar-name">☠ BOSS</span>
+              <span id="boss-hpbar-hptext">???</span>
+            </div>
+            <div class="boss-hpbar-track">
+              <div class="boss-hpbar-fill" id="boss-hpbar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-panel">
+          <!-- Player Grid -->
+          <div class="grid-container glass-panel">
+            <div class="panel-header">
+              <span>CONTESTANTS</span>
+            </div>
+            <div id="player-grid"></div>
+          </div>
+
+          <!-- Activity Log -->
+          <div class="activity-log glass-panel">
+            <div class="panel-header">
+              <span>BATTLE LOG</span>
+              <span class="log-pulse"></span>
+            </div>
+            <div id="log-container"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="game-over-screen" class="screen full-center hidden">
+      <div class="glass-panel winner-panel text-center">
+        <div class="winner-crown">👑</div>
+        <h1 class="winner-title">CHAMPION!</h1>
+        <h2 id="winner-name" class="winner-name">Player 1</h2>
+        <div id="winner-stats" class="winner-stats"></div>
+        <button id="restart-btn" class="primary-btn mt-4">
+          <span class="btn-icon">🔄</span>
+          PLAY AGAIN
+        </button>
+      </div>
+    </div>
+
+  </div>
+  <script src="script.js"></script>
 </body>
+
 </html>
