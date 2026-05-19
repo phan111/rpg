@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cross-Platform 2D RPG</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        
+        <!-- UI Overlay -->
+        <div id="ui-layer">
+            <div id="top-left-ui">
+                <div class="status-bar health">
+                    <div class="fill" id="hp-fill"></div>
+                    <span class="text">HP: 100/100</span>
+                </div>
+            </div>
+            
+            <!-- Touch Controls (Visible on mobile) -->
+            <div id="touch-controls">
+                <div id="joystick-zone">
+                    <div id="joystick-base">
+                        <div id="joystick-stick"></div>
+                    </div>
+                </div>
+                <div id="action-buttons">
+                    <button class="action-btn" id="btn-action">A</button>
+                    <button class="action-btn" id="btn-cancel">B</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="src/engine/Input.js"></script>
+    <script src="src/maps/ZoneData.js"></script>
+    <script src="src/engine/Map.js"></script>
+    <script src="src/entities/Player.js"></script>
+    <script src="src/main.js"></script>
+</body>
+</html>
